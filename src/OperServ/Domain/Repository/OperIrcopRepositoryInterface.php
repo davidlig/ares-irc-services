@@ -13,6 +13,7 @@ interface OperIrcopRepositoryInterface
     public function findByNickId(int $nickId): ?OperIrcop;
 
     /** @param list<int> $nickIds
+     *
      * @return list<OperIrcop>
      */
     public function findByNickIds(array $nickIds): array;

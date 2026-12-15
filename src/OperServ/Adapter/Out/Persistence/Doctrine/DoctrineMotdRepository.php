@@ -233,6 +233,7 @@ final class DoctrineMotdRepository implements MotdRepository, MotdCounterFlusher
     }
 
     /** @param list<MotdEntry> $entries
+     *
      * @return list<MotdEntry>
      */
     private function withPendingCounts(array $entries): array
@@ -267,6 +268,7 @@ final class DoctrineMotdRepository implements MotdRepository, MotdCounterFlusher
     }
 
     /** @param list<mixed> $motds
+     *
      * @return list<MotdEntry>
      */
     private function entries(array $motds): array

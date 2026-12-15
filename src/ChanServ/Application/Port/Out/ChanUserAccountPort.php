@@ -24,6 +24,7 @@ interface ChanUserAccountPort
     public function findNicknameById(int $id): ?string;
 
     /** @param list<int> $ids
+     *
      * @return array<int, string> found nicknames keyed by nickname ID
      */
     public function findNicknamesByIds(array $ids): array;

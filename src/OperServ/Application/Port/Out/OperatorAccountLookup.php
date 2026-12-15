@@ -13,6 +13,7 @@ interface OperatorAccountLookup
     public function findNicknameById(int $id): ?string;
 
     /** @param list<int> $ids
+     *
      * @return array<int, string> Nicknames keyed by account ID
      */
     public function findNicknamesByIds(array $ids): array;

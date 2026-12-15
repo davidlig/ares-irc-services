@@ -19,7 +19,6 @@ use function array_search;
 use function array_slice;
 use function array_values;
 use function dirname;
-use function end;
 use function explode;
 use function implode;
 use function in_array;
@@ -369,8 +368,6 @@ final class UnifiedHelpFormatterTest extends TestCase
             'key' => 'help.header',
             'params' => ['title' => 'HELP SET EMAIL'],
         ], $context->translations);
-        $rawReplies = $lines;
-        self::assertSame('translated:help.footer', end($rawReplies));
     }
 }
 

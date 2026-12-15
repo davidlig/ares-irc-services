@@ -36,6 +36,7 @@ interface RegisteredNickRepositoryInterface
     public function findByNicks(array $nicknames): array;
 
     /** @param list<string> $nicknames
+     *
      * @return array<string, RegisteredNick> keyed by each queried nickname that resolves as findByNick() does
      */
     public function findByNicknamesLower(array $nicknames): array;
@@ -43,6 +44,7 @@ interface RegisteredNickRepositoryInterface
     public function findById(int $id): ?RegisteredNick;
 
     /** @param list<int> $ids
+     *
      * @return array<int, string> nicknames keyed by account ID
      */
     public function findNicknamesByIds(array $ids): array;

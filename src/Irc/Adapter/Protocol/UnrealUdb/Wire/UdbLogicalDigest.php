@@ -65,6 +65,7 @@ final class UdbLogicalDigest
     }
 
     /** @param iterable<array{0: string, 1: mixed}> $records
+     *
      * @return array{digest: string, count: int, weight: int}
      */
     public static function summarize(UdbBlock $block, iterable $records): array
@@ -354,6 +355,7 @@ final class UdbLogicalDigest
     }
 
     /** @param iterable<array-key, mixed> $records
+     *
      * @return iterable<array{0: string, 1: UdbValue}>
      */
     private static function mapRows(iterable $records): iterable

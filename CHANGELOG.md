@@ -1,3 +1,15 @@
+## [2.6.2] - 2026-12-15
+
+### Security
+
+- Update the locked Symfony packages from `7.4.24` to `7.4.26` (`7.4.25` for `symfony/stopwatch` and `symfony/password-hasher`) and refresh the Composer dependencies within their existing constraints (`symfony/polyfill-*` `1.44.1`, `league/uri` `7.10.1`, `symfony/dotenv` `7.4.26`).
+
+### Development
+
+- Update PHPUnit to `13.5.2`, PHPStan to `2.4.0`, `phpstan/phpstan-phpunit` to `2.1.11`, Deptrac to `4.7.3` and DressCode to `1.4.2`.
+- Fix the 9 PHPStan `--level=max` errors reported by PHPStan `2.4.0` (unreachable exit-status fallbacks in `ConsumerProcessManager`, stage matching in `UdbOclgView` no longer re-reads the nullable stage, a redundant assertion in `UnifiedHelpFormatterTest`) without suppressions or baseline entries.
+- Fix the 21 DressCode `1.4.2` violations (blank lines between PHPDoc annotation groups) across 18 files.
+
 ## [2.6.1] - 2026-11-28
 
 ### Bug Fixes

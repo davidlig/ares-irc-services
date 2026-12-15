@@ -164,6 +164,7 @@ final readonly class DoctrineGlineRepository implements GlineRepository
     }
 
     /** @param list<mixed> $glines
+     *
      * @return list<GlineEntry>
      */
     private function entries(array $glines): array

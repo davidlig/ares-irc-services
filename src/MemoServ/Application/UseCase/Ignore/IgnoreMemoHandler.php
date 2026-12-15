@@ -124,6 +124,7 @@ final readonly class IgnoreMemoHandler implements IgnoreMemoHandlerInterface
     }
 
     /** @param MemoIgnore[] $list
+     *
      * @return list<string>
      */
     private function resolveIgnoredNicknames(array $list): array
