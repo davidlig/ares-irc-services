@@ -88,13 +88,13 @@ final class ConsumerProcessManager implements ConsumerProcessManagerInterface
             }
 
             if (null !== $this->process) {
-                $healthy = null !== $status && 0 === $status['exitcode'];
+                $healthy = 0 === $status['exitcode'];
                 proc_close($this->process);
                 $this->process = null;
                 $this->closePipes();
                 $this->nextRestartAt = $now + ($healthy ? 0 : $this->restartDelaySeconds);
                 $this->logger->log($healthy ? 'info' : 'warning', 'Messenger consumer exited; scheduling restart.', [
-                    'exit_code' => $status['exitcode'] ?? null,
+                    'exit_code' => $status['exitcode'],
                     'restart_delay_seconds' => $healthy ? 0 : $this->restartDelaySeconds,
                 ]);
                 $this->restartDelaySeconds = $healthy ? 1 : min(self::MAX_RESTART_DELAY_SECONDS, $this->restartDelaySeconds * 2);

@@ -99,11 +99,11 @@
         "ext-sockets": "Sets TCP_USER_TIMEOUT so a lost uplink with unacknowledged data is detected in about two minutes"
     },
     "require-dev": {
-        "deptrac/deptrac": "^4.7.2",
-        "dresscode/dresscode": "^1.4",
+        "deptrac/deptrac": "^4.7.3",
+        "dresscode/dresscode": "^1.4.2",
         "nette/neon": "^4.0",
-        "phpstan/phpstan": "^2.3.7",
-        "phpstan/phpstan-phpunit": "^2.1.4",
-        "phpunit/phpunit": "^13.4.8"
+        "phpstan/phpstan": "^2.4.0",
+        "phpstan/phpstan-phpunit": "^2.1.11",
+        "phpunit/phpunit": "^13.5.2"
     }
 }

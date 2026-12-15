@@ -126,7 +126,8 @@ final class UdbOclgView
         if ($this->expire() || null === $frame->epoch || null === $frame->roundId || null === $frame->path || null === $frame->checksum || null === $this->stage) {
             return;
         }
-        if (!$this->matchesStage($frame) || !$this->stage['ready'] || isset($this->stage['entries'][$frame->path]) || $this->stage['count'] <= count($this->stage['entries'])) {
+
+        if (!self::matchesStage($frame, $this->stage['epoch'], $this->stage['generation'], $this->expectedEpoch) || !$this->stage['ready'] || isset($this->stage['entries'][$frame->path]) || $this->stage['count'] <= count($this->stage['entries'])) {
             $this->discard('invalid OCLG ITEM');
 
             return;
@@ -137,7 +138,7 @@ final class UdbOclgView
 
     public function end(UdbFrame $frame): void
     {
-        if ($this->expire() || null === $this->stage || !$this->matchesStage($frame)) {
+        if ($this->expire() || null === $this->stage || !self::matchesStage($frame, $this->stage['epoch'], $this->stage['generation'], $this->expectedEpoch)) {
             return;
         }
 
@@ -180,14 +181,13 @@ final class UdbOclgView
         $this->committedGeneration = null;
     }
 
-    private function matchesStage(UdbFrame $frame): bool
+    private static function matchesStage(UdbFrame $frame, string $stageEpoch, UdbUnsignedDecimal $stageGeneration, ?string $expectedEpoch): bool
     {
-        return null !== $this->stage
-            && null !== $frame->epoch
+        return null !== $frame->epoch
             && null !== $frame->roundId
-            && $frame->epoch === $this->expectedEpoch
-            && $frame->epoch === $this->stage['epoch']
-            && $frame->roundId->equals($this->stage['generation']);
+            && $frame->epoch === $expectedEpoch
+            && $frame->epoch === $stageEpoch
+            && $frame->roundId->equals($stageGeneration);
     }
 
     private function discard(string $reason): void

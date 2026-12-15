@@ -399,6 +399,7 @@ final readonly class ManageChannelAkickHandler implements ManageChannelAkickHand
     }
 
     /** @param list<?int> $ids
+     *
      * @return array<int, string>
      */
     private function resolveNicknames(array $ids): array

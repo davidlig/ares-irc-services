@@ -247,6 +247,7 @@ final class CregCommandTest extends TestCase
     }
 
     /** @param list<string> $args
+     *
      * @return array{CregCommand, ChanServContext, ArrayObject<int, string>}
      */
     /**

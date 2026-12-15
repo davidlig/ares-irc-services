@@ -196,6 +196,7 @@ final class RegmodeCommandTest extends TestCase
     }
 
     /** @param list<string> $arguments
+     *
      * @return array{RegmodeCommand, ChanServContext, ArrayObject<int, string>}
      */
     private function commandContext(RegistrationModeHandlerInterface $handler, array $arguments, bool $withoutSender = false, ?ChanServCommandRegistry $registry = null): array
