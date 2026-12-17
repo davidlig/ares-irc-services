@@ -281,6 +281,7 @@ final class UdbSnapshotProviderTest extends TestCase
     #[Test]
     public function corruptPersistedRowsFailBeforeImmutableSnapshotPublication(): void
     {
+        $before = glob(sys_get_temp_dir() . '/ares-udb4-*') ?: [];
         foreach ([[255, 'value'], [0, 'not-empty'], [2, '*bad'], [1, 'wrong']] as [$kind, $value]) {
             $this->connection->executeStatement('DELETE FROM udb_records');
             $this->connection->insert('udb_records', ['id' => 1, 'block' => 'I', 'path' => '192.0.2.1::clones', 'value' => $value, 'value_kind' => $kind]);
@@ -291,6 +292,8 @@ final class UdbSnapshotProviderTest extends TestCase
                 self::assertStringContainsString('persisted', $error->getMessage());
             }
             self::assertFalse($this->connection->isTransactionActive());
+            // Earlier blocks have already been sealed read-only when capture reads the corrupt IP block.
+            self::assertSame([], array_diff(glob(sys_get_temp_dir() . '/ares-udb4-*') ?: [], $before));
         }
     }
 

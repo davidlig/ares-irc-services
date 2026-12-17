@@ -10,20 +10,17 @@ use App\Irc\Adapter\Protocol\UnrealUdb\Model\UdbValue;
 use App\Irc\Adapter\Protocol\UnrealUdb\Model\UdbValueKind;
 use App\Irc\Adapter\Protocol\UnrealUdb\Wire\UdbUnsignedDecimal;
 
+use function array_values;
 use function fclose;
 use function feof;
 use function fopen;
 use function fread;
 use function fwrite;
 use function is_array;
-use function is_dir;
-use function is_file;
 use function is_int;
 use function pack;
-use function rmdir;
 use function strlen;
 use function substr;
-use function unlink;
 use function unpack;
 
 /** A private disk-backed immutable view captured from one database snapshot. */
@@ -103,14 +100,7 @@ final class UdbCapturedSnapshot
 
     public function close(): void
     {
-        foreach ($this->files as $file) {
-            if (is_file($file)) {
-                unlink($file);
-            }
-        }
-        if (is_dir($this->directory)) {
-            rmdir($this->directory);
-        }
+        UdbSpoolCleaner::remove($this->directory, array_values($this->files));
     }
 
     /** @param resource $stream */

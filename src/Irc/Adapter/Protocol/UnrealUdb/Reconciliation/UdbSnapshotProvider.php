@@ -18,24 +18,20 @@ use Doctrine\DBAL\TransactionIsolationLevel;
 use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 
+use function array_values;
 use function bin2hex;
 use function chmod;
 use function ctype_digit;
 use function fclose;
 use function fopen;
-use function glob;
-use function is_dir;
-use function is_file;
 use function is_int;
 use function is_string;
 use function mkdir;
 use function random_bytes;
-use function rmdir;
 use function strcmp;
 use function strlen;
 use function substr;
 use function sys_get_temp_dir;
-use function unlink;
 
 use const DIRECTORY_SEPARATOR;
 use const PHP_INT_MAX;
@@ -130,21 +126,17 @@ final readonly class UdbSnapshotProvider implements UdbSnapshotProviderInterface
 
             return new UdbCapturedSnapshot($directory, $files, $digests, $counts, $checkpoint);
         } catch (\Throwable $exception) {
-            if ($this->connection->isTransactionActive()) {
-                $this->connection->rollBack();
-            }
-            foreach ($files as $file) {
-                if (is_file($file)) {
-                    unlink($file);
+            try {
+                if ($this->connection->isTransactionActive()) {
+                    $this->connection->rollBack();
                 }
+            } catch (\Throwable) {
+                // Rollback failure must not mask the capture error or prevent spool cleanup.
             }
-            foreach (glob($directory . DIRECTORY_SEPARATOR . '*') ?: [] as $file) {
-                if (is_file($file)) {
-                    unlink($file);
-                }
-            }
-            if (is_dir($directory)) {
-                rmdir($directory);
+            try {
+                UdbSpoolCleaner::remove($directory, array_values($files), sweepDirectory: true);
+            } catch (\Throwable) {
+                // A filesystem error during cleanup must not mask the capture error either.
             }
             throw $exception;
         }

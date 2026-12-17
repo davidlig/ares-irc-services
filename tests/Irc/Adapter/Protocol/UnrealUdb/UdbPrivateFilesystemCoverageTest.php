@@ -8,6 +8,7 @@ use App\Irc\Adapter\Protocol\UnrealUdb\Model\UdbBlock;
 use App\Irc\Adapter\Protocol\UnrealUdb\Model\UdbValue;
 use App\Irc\Adapter\Protocol\UnrealUdb\Reconciliation\UdbCapturedSnapshot;
 use App\Irc\Adapter\Protocol\UnrealUdb\Reconciliation\UdbSnapshotProvider;
+use App\Irc\Adapter\Protocol\UnrealUdb\Reconciliation\UdbSpoolCleaner;
 use App\Irc\Adapter\Protocol\UnrealUdb\Wire\UdbLogicalDigest;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
@@ -16,6 +17,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
+use function class_exists;
 use function fclose;
 use function fopen;
 use function iterator_to_array;
@@ -118,6 +120,35 @@ final class UdbPrivateFilesystemCoverageTest extends TestCase
         }
     }
 
+    #[Test]
+    public function failedSpoolRemovalDoesNotMaskTheCaptureException(): void
+    {
+        $failure = new \RuntimeException('Checkpoint read failed.');
+        $connection = $this->createStub(Connection::class);
+        $connection->method('getDatabasePlatform')->willReturn(new SQLitePlatform());
+        $connection->method('fetchAssociative')->willThrowException($failure);
+        $provider = new UdbSnapshotProvider($connection);
+
+        // Load the cleaner before replacing the native file wrapper.
+        self::assertTrue(class_exists(UdbSpoolCleaner::class));
+        UdbCoverageFaultStream::$allowDirectory = true;
+        UdbCoverageFaultStream::$failDirectoryRemoval = true;
+        try {
+            $this->withFaults(static function () use ($provider, $failure): void {
+                try {
+                    $provider->capture();
+                    self::fail('A failed checkpoint read must abort capture.');
+                } catch (\RuntimeException $error) {
+                    self::assertSame($failure, $error);
+                }
+            });
+            self::assertFalse(UdbCoverageFaultStream::$failDirectoryRemoval, 'Spool removal must reach the injected failure.');
+        } finally {
+            UdbCoverageFaultStream::$allowDirectory = false;
+            UdbCoverageFaultStream::$failDirectoryRemoval = false;
+        }
+    }
+
     private function withFaults(callable $operation): void
     {
         self::assertTrue(stream_wrapper_register('udbcoverage', UdbCoverageFaultStream::class));
@@ -144,6 +175,8 @@ final class UdbCoverageFaultStream
     public mixed $context;
 
     public static bool $allowDirectory = false;
+
+    public static bool $failDirectoryRemoval = false;
 
     public function mkdir(string $path, int $mode, int $options): bool
     {
@@ -176,6 +209,12 @@ final class UdbCoverageFaultStream
 
     public function rmdir(string $path, int $options): bool
     {
+        if (self::$failDirectoryRemoval) {
+            self::$failDirectoryRemoval = false;
+
+            throw new \RuntimeException('Spool directory removal failed.');
+        }
+
         return true;
     }
 

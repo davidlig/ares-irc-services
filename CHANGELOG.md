@@ -1,12 +1,16 @@
 ## [2.6.2] - 2026-12-15
 
+### Bug Fixes
+
+- UnrealUdb: UDB snapshot spool files are deletable on Windows. Cleanup restores write access to each read-only spool file before removing it, so closing a captured snapshot no longer logs `unlink(): Permission denied` / `rmdir(): Directory not empty` on every session link and no longer leaves the spool directory behind. A failed capture always cleans up its spool and rethrows the original error even if the rollback or the cleanup fails. Closing a snapshot removes only its own spool files. Linux behavior is unchanged (#207, #208). Thanks to @juanjiyo for reporting it.
+
 ### Security
 
-- Update the locked Symfony packages from `7.4.24` to `7.4.26` (`7.4.25` for `symfony/stopwatch` and `symfony/password-hasher`) and refresh the Composer dependencies within their existing constraints (`symfony/polyfill-*` `1.44.1`, `league/uri` `7.10.1`, `symfony/dotenv` `7.4.26`).
+- Update the locked Symfony packages from `7.4.24` to `7.4.27` (fixes the `symfony/security-core` advisories CVE-2026-149612 and CVE-2026-149627 reported by `composer audit`) and refresh the Composer dependencies within their existing constraints (`symfony/polyfill-*` `1.44.1`, `league/uri` `7.10.1`, `symfony/dotenv` `7.4.27`, `monolog/monolog`, `composer/semver`).
 
 ### Development
 
-- Update PHPUnit to `13.5.2`, PHPStan to `2.4.0`, `phpstan/phpstan-phpunit` to `2.1.11`, Deptrac to `4.7.3` and DressCode to `1.4.2`.
+- Update PHPUnit to `13.5.4`, PHPStan to `2.4.0`, `phpstan/phpstan-phpunit` to `2.1.11`, Deptrac to `4.7.3` and DressCode to `1.4.2`.
 - Fix the 9 PHPStan `--level=max` errors reported by PHPStan `2.4.0` (unreachable exit-status fallbacks in `ConsumerProcessManager`, stage matching in `UdbOclgView` no longer re-reads the nullable stage, a redundant assertion in `UnifiedHelpFormatterTest`) without suppressions or baseline entries.
 - Fix the 21 DressCode `1.4.2` violations (blank lines between PHPDoc annotation groups) across 18 files.
 
