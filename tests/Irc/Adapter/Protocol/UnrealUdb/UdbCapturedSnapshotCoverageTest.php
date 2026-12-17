@@ -15,18 +15,23 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
+use function chmod;
 use function fclose;
 use function file_put_contents;
 use function fopen;
 use function iterator_to_array;
 use function mkdir;
 use function pack;
+use function restore_error_handler;
 use function rmdir;
+use function set_error_handler;
 use function str_repeat;
 use function strlen;
 use function sys_get_temp_dir;
 use function tempnam;
 use function unlink;
+
+use const E_WARNING;
 
 #[CoversClass(UdbCapturedSnapshot::class)]
 final class UdbCapturedSnapshotCoverageTest extends TestCase
@@ -45,6 +50,7 @@ final class UdbCapturedSnapshotCoverageTest extends TestCase
         } finally {
             fclose($stream);
         }
+        self::assertTrue(chmod($file, 0o400));
         $checkpoint = new UdbDatasetCheckpoint(new UdbStreamOrigin('001', str_repeat('1', 16)), UdbUnsignedDecimal::fromInt(7));
         $snapshot = new UdbCapturedSnapshot($directory, ['I' => $file], ['I' => str_repeat('a', 64)], ['I' => 3], $checkpoint);
         try {
@@ -59,9 +65,21 @@ final class UdbCapturedSnapshotCoverageTest extends TestCase
             self::assertSame(UdbValueKind::Number, $actual[2][1]->kind);
             self::assertSame('5', $actual[2][1]->value);
         } finally {
-            $snapshot->close();
-            $snapshot->close();
+            $warnings = [];
+            set_error_handler(static function (int $severity, string $message) use (&$warnings): bool {
+                $warnings[] = $message;
+
+                return true;
+            }, E_WARNING);
+            try {
+                $snapshot->close();
+                $snapshot->close();
+                unset($snapshot);
+            } finally {
+                restore_error_handler();
+            }
         }
+        self::assertSame([], $warnings);
         self::assertFileDoesNotExist($file);
         self::assertDirectoryDoesNotExist($directory);
     }

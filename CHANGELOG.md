@@ -1,5 +1,9 @@
 ## [2.6.2] - 2026-12-15
 
+### Bug Fixes
+
+- UnrealUdb: UDB snapshot spool files are deletable on Windows. Cleanup restores write access to each read-only spool file before removing it, so closing a captured snapshot no longer logs `unlink(): Permission denied` / `rmdir(): Directory not empty` on every session link and no longer leaves the spool directory behind. A failed capture always cleans up its spool and rethrows the original error even if the rollback or the cleanup fails. Closing a snapshot removes only its own spool files. Linux behavior is unchanged (#207, #208). Thanks to @juanjiyo for reporting it.
+
 ### Security
 
 - Update the locked Symfony packages from `7.4.24` to `7.4.26` (`7.4.25` for `symfony/stopwatch` and `symfony/password-hasher`) and refresh the Composer dependencies within their existing constraints (`symfony/polyfill-*` `1.44.1`, `league/uri` `7.10.1`, `symfony/dotenv` `7.4.26`).
